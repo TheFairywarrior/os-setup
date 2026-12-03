@@ -25,6 +25,7 @@ You're asked for your sudo password once, at the start. Each module runs separat
 | `rust` | rustup (stable) with rust-analyzer, clippy and rustfmt, plus lldb (`lldb-dap`) for debugging |
 | `node` | nvm and the Node LTS release |
 | `java` | SDKMAN with java, kotlin and gradle |
+| `flutter` | Flutter SDK (pinned version) in `~/Documents/apps/flutter`, plus clang/cmake/ninja/GTK/mpv headers for `flutter build linux` |
 | `helix` | helix, symlinks `~/.config/helix`, prints `hx --health` for python/go/rust |
 | `docker` | Docker Engine + compose (skipped if `docker` already exists), adds you to the `docker` group |
 | `apps` | DBeaver, VS Code, kitty (+ symlinks `~/.config/kitty`), lazygit, gh, glab, gitleaks, 1Password, Chrome |

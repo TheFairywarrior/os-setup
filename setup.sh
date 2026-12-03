@@ -8,7 +8,7 @@ set -euo pipefail
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Run order matters: base first, helix after the language servers exist.
-MODULES=(base git shell fonts python go rust node java helix docker apps flatpak)
+MODULES=(base git shell fonts python go rust node java flutter helix docker apps flatpak)
 
 usage() {
   sed -n '2,5s/^# \{0,1\}//p' "$0"
