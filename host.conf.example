@@ -1,0 +1,12 @@
+# Copy to ~/.config/os-setup/host.conf (not tracked in git). setup.sh asks for
+# anything missing and appends it there, so you rarely need to edit it by hand.
+
+# master: hosts the ws profiles (tmux, Podman, Claude Code, sshd, remote desktop)
+# client: full dev setup, plus `ws`/`mws` and per-profile aliases that connect to the master
+ROLE=master
+
+# master only: allow ssh/mosh only on tailscale0 (firewalld zone or ufw rules)
+FIREWALL_TAILSCALE_ONLY=yes
+
+# client only: the master's Tailscale MagicDNS name
+MASTER_HOST=desktop
