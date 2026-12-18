@@ -163,3 +163,77 @@ link() {
   ln -s "$src" "$dest"
   ok "linked $dest -> $src"
 }
+
+# write_if_changed [--sudo] [--mode MODE] <dest> <content>
+# Writes content (plus a trailing newline) to dest. Identical: does nothing.
+# Different: moves the old file to dest.bak-<timestamp> first, like link().
+write_if_changed() {
+  local use_sudo='' mode=''
+  while [[ ${1:-} == --* ]]; do
+    case $1 in
+      --sudo) use_sudo=sudo; shift ;;
+      --mode) mode=$2; shift 2 ;;
+      *) die "write_if_changed: unknown option $1" ;;
+    esac
+  done
+  local dest=$1 content=$2
+  if [[ -f $dest ]] && [[ "$($use_sudo cat "$dest")" == "$content" ]]; then
+    ok "$dest already up to date"
+    return
+  fi
+  $use_sudo mkdir -p "$(dirname "$dest")"
+  if [[ -e $dest ]]; then
+    local backup
+    backup="$dest.bak-$(date +%Y%m%d-%H%M%S)"
+    warn "moving existing $dest to $backup"
+    $use_sudo mv "$dest" "$backup"
+  fi
+  printf '%s\n' "$content" | $use_sudo tee "$dest" >/dev/null
+  [[ -z $mode ]] || $use_sudo chmod "$mode" "$dest"
+  ok "wrote $dest"
+}
+
+# version_ge <a> <b>: true if version a >= b.
+version_ge() {
+  [[ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n1)" == "$2" ]]
+}
+
+# ---------------------------------------------------------------- host config
+
+# Machine-specific values (role, Tailscale name, ...). Not tracked in git;
+# see host.conf.example.
+HOST_CONF="$HOME/.config/os-setup/host.conf"
+export HOST_CONF
+
+load_host_conf() {
+  # shellcheck disable=SC1090
+  [[ -f $HOST_CONF ]] && source "$HOST_CONF"
+  return 0
+}
+
+# require_var NAME "question" [choice|choice...]
+# Uses NAME from host.conf; if unset, asks on the terminal and saves the answer.
+# Never guesses: without a terminal it fails.
+require_var() {
+  local name=$1 question=$2 choices=${3:-} answer
+  load_host_conf
+  if [[ -n ${!name:-} ]]; then
+    [[ -z $choices || "|$choices|" == *"|${!name}|"* ]] ||
+      die "$name='${!name}' in $HOST_CONF must be one of: ${choices//|/, }"
+    export "${name?}"
+    return
+  fi
+  [[ -r /dev/tty ]] || die "$name is not set. Add $name=... to $HOST_CONF (see host.conf.example)."
+  while true; do
+    printf '%s%s%s ' "$question" "${choices:+ [${choices//|//}]}" ':' >/dev/tty
+    IFS= read -r answer </dev/tty
+    [[ -n $answer ]] || continue
+    [[ -z $choices || "|$choices|" == *"|$answer|"* ]] && break
+    printf 'Please answer one of: %s\n' "${choices//|/, }" >/dev/tty
+  done
+  mkdir -p "$(dirname "$HOST_CONF")"
+  printf '%s=%q\n' "$name" "$answer" >>"$HOST_CONF"
+  printf -v "$name" '%s' "$answer"
+  export "${name?}"
+  ok "saved $name to $HOST_CONF"
+}

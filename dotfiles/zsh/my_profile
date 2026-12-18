@@ -26,6 +26,44 @@ alias run_venv="source venv/bin/activate"
 alias sync_gdrive="rclone --progress sync gdrive:/ ~/Documents/google_drive"
 alias sync_gdrive_up="rclone --progress sync ~/Documents/google_drive gdrive:/"
 
+# ---- Dev profiles (ws). The role comes from ~/.config/os-setup/host.conf.
+alias docker=podman
+_ws_role="$(sed -n 's/^ROLE=//p' ~/.config/os-setup/host.conf 2>/dev/null | tail -n1)"
+if [[ $_ws_role == master ]]; then
+  # Master Box: `<profile>` starts or attaches to that profile's tmux session.
+  for _ws_p in ~/.config/ws/profiles/*.conf(N); do
+    _ws_p=${_ws_p:t:r}
+    alias "$_ws_p=ws $_ws_p"
+  done
+elif [[ $_ws_role == client ]]; then
+  # Client Box: everything runs on the Master over ssh (or mosh).
+  WS_MASTER="$(sed -n 's/^MASTER_HOST=//p' ~/.config/os-setup/host.conf | tail -n1)"
+  _ws_cache=~/.cache/ws/profiles
+  _ws_aliases() {
+    local p
+    [[ -f $_ws_cache ]] || return 0
+    for p in ${(f)"$(<$_ws_cache)"}; do
+      alias "$p=ws $p" "m$p=mws $p"
+    done
+  }
+  ws() {
+    case ${1:-ls} in
+      ls)
+        mkdir -p ${_ws_cache:h}
+        ssh "$WS_MASTER" .local/bin/ws ls --names >$_ws_cache.tmp && mv $_ws_cache.tmp $_ws_cache && _ws_aliases
+        ssh "$WS_MASTER" .local/bin/ws "$@" ;;
+      new | rm | sync | help)
+        ssh -t "$WS_MASTER" .local/bin/ws "$@" || return
+        [[ $1 == rm ]] && unalias "${@[-1]}" "m${@[-1]}" 2>/dev/null
+        [[ $1 == help ]] || ws ls >/dev/null ;;
+      *) ssh -t "$WS_MASTER" .local/bin/ws "$1" ;;
+    esac
+  }
+  mws() { mosh "$WS_MASTER" -- .local/bin/ws "${1:?usage: mws <profile>}"; }
+  _ws_aliases
+fi
+unset _ws_role _ws_p
+
 # ---- Auto-activate a project's .venv on cd
 auto_venv() {
   if [[ -f "$PWD/.venv/bin/activate" ]]; then

@@ -22,6 +22,7 @@ fi
 
 link "$REPO_DIR/dotfiles/zsh/zshrc" "$HOME/.zshrc"
 link "$REPO_DIR/dotfiles/zsh/my_profile" "$HOME/.my_profile"
+link "$REPO_DIR/dotfiles/zsh/zshenv" "$HOME/.zshenv"
 
 zsh_path="$(command -v zsh)"
 if [[ "$(getent passwd "$USER" | cut -d: -f7)" == "$zsh_path" ]]; then

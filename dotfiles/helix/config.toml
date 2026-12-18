@@ -7,6 +7,8 @@ cursorline = true
 scrolloff = 5
 line-number = "relative"
 soft-wrap.enable = true
+# Copy through OSC 52: works locally and over SSH/tmux.
+clipboard-provider = "termcode"
 
 [editor.auto-save]
 focus-lost = true

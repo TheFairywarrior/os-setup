@@ -1,0 +1,7 @@
+# Managed by os-setup (dotfiles/zsh/zshenv). Read by every zsh, including the
+# non-interactive one ssh runs for `ssh master ws <name>`, so keep it small.
+typeset -U path
+path=("$HOME/.local/bin" $path)
+
+# Rust (rustup puts this here on install)
+[[ -f $HOME/.cargo/env ]] && . "$HOME/.cargo/env"
