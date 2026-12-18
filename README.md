@@ -65,6 +65,7 @@ You're asked for your sudo password once, at the start. Each module runs separat
 | `rust` | rustup (stable) with rust-analyzer, clippy and rustfmt, plus lldb (`lldb-dap`) for debugging |
 | `node` | nvm and the Node LTS release |
 | `java` | SDKMAN with java, kotlin and gradle |
+| `flutter` | Flutter SDK (pinned version) in `~/Documents/apps/flutter`, plus clang/cmake/ninja/GTK/mpv headers for `flutter build linux` |
 | `helix` | helix, symlinks `~/.config/helix`, prints `hx --health` for python/go/rust |
 | `tmux` | tmux (3.2 or later), symlinks `~/.tmux.conf` (no Esc delay, true colour, OSC 52 clipboard, extended keys) |
 | `podman` | rootless Podman + podman-compose, checks subuid/subgid, aliases `docker` to podman. An existing Docker install is left alone, and the command to remove it is printed |

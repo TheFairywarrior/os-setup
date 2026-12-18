@@ -11,7 +11,7 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$REPO_DIR/lib/common.sh"
 
 # Run order matters: base first, helix after the language servers exist.
-COMMON_MODULES=(base git shell fonts python go rust node java helix tmux podman tailscale apps flatpak)
+COMMON_MODULES=(base git shell fonts python go rust node java flutter helix tmux podman tailscale apps flatpak)
 MASTER_MODULES=("${COMMON_MODULES[@]}" workspaces remote)  # hosts the ws profiles
 CLIENT_MODULES=("${COMMON_MODULES[@]}" client)             # connects to the master
 
